@@ -23,29 +23,35 @@ function canPlayAv1() {
 // Animated article images keep a WebP <img> in the HTML. Where AV1 works,
 // upgrade them to the smaller silent looping <video> the server remuxed.
 function upgradeAnimatedImages(root) {
-    if (!root || !canPlayAv1()) return;
-
     root.querySelectorAll(`img[${ANIMATED_VIDEO_ATTR}]`).forEach(img => {
         const mp4 = img.getAttribute(ANIMATED_VIDEO_ATTR);
         if (!mp4) return;
 
         const video = document.createElement('video');
-        for (const attr of ['class', 'alt', 'width', 'height', 'id', 'title', 'loading']) {
+        for (const attr of ['class', 'alt', 'width', 'height', 'id', 'title']) {
             if (img.hasAttribute(attr)) video.setAttribute(attr, img.getAttribute(attr));
         }
         video.classList.add('article-content-video');
-        video.autoplay = true;
-        video.muted = true;
-        video.loop = true;
-        video.playsInline = true;
-        video.preload = 'metadata';
-        video.setAttribute('poster', img.currentSrc || img.src);
+        video.setAttribute('autoplay', '');
+        video.setAttribute('muted', '');
+        video.setAttribute('loop', '');
+        video.setAttribute('playsinline', '');
+        video.setAttribute('preload', 'metadata');
         // Safari paints a blank first frame without a tiny media fragment.
         video.setAttribute('src', mp4.includes('#') ? mp4 : `${mp4}#t=0.001`);
 
         img.replaceWith(video);
-        video.play().catch(() => { });
     });
+}
+
+// don't waste data
+function prepareArticleBody(html) {
+    if (!canPlayAv1()) return html;
+    const documentFragment = new DOMParser().parseFromString(html, 'text/html');
+    const content = documentFragment.querySelector('.article-content');
+    if (!content) return html;
+    upgradeAnimatedImages(documentFragment);
+    return content.outerHTML;
 }
 
 // /news/<date>/<slug>/ -> <slug>. Returns null on any other path.
@@ -114,11 +120,10 @@ function renderArticle(article) {
     upsertMeta('name', 'twitter:description', article.description);
     upsertMeta('name', 'twitter:image', ogImage);
 
-    document.querySelector('.article-content').outerHTML = article.body_html;
+    document.querySelector('.article-content').outerHTML = prepareArticleBody(article.body_html);
 
     const content = document.querySelector('.article-content');
     if (content) trimTrailingPadding(content.querySelector('.article-body') || content);
-    upgradeAnimatedImages(content);
 
     document.querySelectorAll('.article-content [contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
     document.querySelectorAll('.article-content').forEach(el => el.removeAttribute('contenteditable'));
