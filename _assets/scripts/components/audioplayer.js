@@ -136,7 +136,7 @@ function setBGMText() {
     sessionStorage.audioPlaying = audio.src
     // set html text for the currently playing audio
     BGMText.innerHTML = "♫ " + `<span id="BGMNameSelect">` + audioName + `</span>` + `${downloadingEnabled ? " | " + `<a href="${audio.src}" download target="_blank">Download</a>` : ""}`;
-    setTabName();
+    // setTabName();
 
     try {
         if (playlistMode == 1) { // setup html for playlists (the previous/next buttons, the music count / playlist count)
@@ -183,7 +183,7 @@ function togglePause() {
         audio.play().then(_ => newMediaData()) //update the media session api
         playedOnce = true;
         handleAudioStatusPosition();
-        setTabName();
+        // setTabName();
         whilePlaying();
     } else {
         audio.pause();
