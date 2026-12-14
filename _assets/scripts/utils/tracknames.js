@@ -390,6 +390,14 @@ export const TRACKS = {
         "SNES Choco Island 2",
         "SNES Vanilla Lake 1",
         "SNES Koopa Beach 1",
+        "Airship Fortress 2",
+        "Desert Hills 2",
+        "DK Pass 2",
+        "Koopa Troopa Beach 2",
+        "Mario Bros. Circuit 2",
+        "Salty Salty peedway 2",
+        "Shy Guy Bazaar 2",
+        "Wario Stadium 2"
     ],
     WORLD_ROUTES: [
         "Acorn Heights → Boo Cinema",
