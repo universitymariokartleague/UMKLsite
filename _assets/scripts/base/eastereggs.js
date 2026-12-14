@@ -1,5 +1,5 @@
 /*
-    This script changes the theme of the site depending on the holiday.
+    This script adds seasonal decorations to the site depending on the holiday.
 */
 
 export { halloweenEasterEgg, winterEasterEgg, newYearCountDown, newYearFireworks };
@@ -50,6 +50,22 @@ function createElementWithStyles(tag, styles) {
     return element;
 }
 
+let snowContainer;
+
+function getSnowContainer() {
+    if (!snowContainer || !snowContainer.isConnected) {
+        snowContainer = createElementWithStyles('div', {
+            position: 'fixed',
+            inset: '0',
+            overflow: 'hidden',
+            pointerEvents: 'none',
+            zIndex: '4'
+        });
+        document.body.appendChild(snowContainer);
+    }
+    return snowContainer;
+}
+
 async function loadFont(name, url) {
     const font = new FontFace(name, `url(../../../${url})`);
     await font.load();
@@ -58,33 +74,6 @@ async function loadFont(name, url) {
 }
 
 function halloweenEasterEgg() {
-    meta.content = "dark";
-    root.setAttribute("data-theme", "dark");
-
-    const themeColors = {
-        '--accent-color': '#ff640a',
-        '--link-color': '#ff640a',
-        '--link-hover-color': '#ffcaab',
-        '--highlight-color': '#ff640ad0',
-        '--chequered-color': '#ff640a'
-    };
-    Object.entries(themeColors).forEach(([k, v]) => root.style.setProperty(k, v));
-
-    const style = document.createElement('style');
-    style.textContent = `
-        a[target="_blank"]::after {
-            content: "";
-            width: 1em;
-            height: 1em;
-            margin: 0 0em 0.1em 0.15em;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' %3E%3Cpath d='M9 2v1h3.3L6 9.3l.7.7L13 3.7V7h1V2ZM4 4c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V7l-1 1v4c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1h4l1-1Z' style='fill:%23ff640a'/%3E%3C/svg%3E");
-            background-size: contain;
-            display: inline-block;
-            vertical-align: sub;
-        }
-    `;
-    document.head.appendChild(style);
-
     document.querySelectorAll('img').forEach(img => {
         img.style.boxShadow = '0 0 50px 5px rgba(255, 255, 255, 0.33)';
     });
@@ -157,95 +146,39 @@ function halloweenEasterEgg() {
 }
 
 function winterEasterEgg() {
-    const themeColors = {
-        '--accent-color': '#d2bce8',
-        '--link-color': '#d2bce8',
-        '--link-hover-color': '#ffffff',
-        '--highlight-color': '#ffffff50',
-        '--chequered-color': '#d2bce8'
-    };
-
-    for (const [key, value] of Object.entries(themeColors)) {
-        root.style.setProperty(key, value);
-    }
-
-    const accentColor = "#7025b8";
-    const style = document.createElement('style');
-    style.textContent = `
-        .nav-bar-title, .nav-flex a, footer, footer .no-color-link {
-            color: ${accentColor} !important;
-        }
-        .nav-selected {
-            outline: ${accentColor}83 solid 1px;
-        }
-        a:link {
-            transition: unset;
-        }
-        .nav-dropdown-content a:hover {
-            color: #fff !important;
-            transition: unset;
-        }
-        @media screen and (max-width: 767px) {
-            .nav-dropdown-content a:hover {
-                background-color: ${accentColor};
-            }
-            .nav-dropdown-content a {
-                color: ${accentColor} !important;
-            }
-        }
-        a[target="_blank"]::after {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' %3E%3Cpath d='M9 2v1h3.3L6 9.3l.7.7L13 3.7V7h1V2ZM4 4c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h6c1.1 0 2-.9 2-2V7l-1 1v4c0 .6-.4 1-1 1H4c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1h4l1-1Z' style='fill:%23b07be3'/%3E%3C/svg%3E") !important;
-        }
-        .day.selected {
-            background-color: ${accentColor}30!important;
-            outline: 1px solid ${accentColor}D0;
-            border: 1px solid ${accentColor}D0;
-        }
-        .day.selected:hover {
-            background-color: ${accentColor}80!important;
-        }
-        .today:hover {
-            background-color: ${accentColor};
-        }
-        .score-box {
-            color: ${accentColor}
-        }
-    `;
-    document.head.appendChild(style);
-
     setupSnowflakes();
     injectMusic("/_assets/media/bgm/xmas/loading_playlist.opus");
-
-    setTimeout(() => {
-        const style = document.createElement('style');
-        style.textContent = `
-            a:link {
-                transition: color 0.10s;
-            }
-        `;
-        document.head.appendChild(style);
-    }, 500);
 
     document.addEventListener("mousemove", (event) => {
         createSnowflake(event.clientX, event.clientY);
     });
 
     function createSnowflake(x, y) {
-        const snowflake = document.createElement("div");
-        snowflake.className = "snowflake";
-        snowflake.style.left = `${x}px`;
-        snowflake.style.top = `${y}px`;
-
         const size = Math.random() * 4 + 2;
-        snowflake.style.width = `${size}px`;
-        snowflake.style.height = `${size}px`;
-        snowflake.style.animationDuration = `${Math.random() * 2 + 3}s`;
+        const snowflake = createElementWithStyles('div', {
+            position: 'fixed',
+            left: `${x}px`,
+            top: `${y}px`,
+            width: `${size}px`,
+            height: `${size}px`,
+            backgroundColor: '#FFF',
+            borderRadius: '50%',
+            opacity: '0.6',
+            pointerEvents: 'none',
+            zIndex: '4',
+        });
 
-        document.body.appendChild(snowflake);
+        getSnowContainer().appendChild(snowflake);
 
-        setTimeout(() => {
-            snowflake.remove();
-        }, 3000);
+        const duration = Math.random() * 2000 + 3000;
+
+        snowflake.animate([
+            { transform: 'translate(0, 0)', opacity: 0.6 },
+            { transform: `translate(${Math.random() * 40 - 20}px, 40px)`, opacity: 0 }
+        ], {
+            duration: duration,
+            easing: 'linear'
+        }).onfinish = () => snowflake.remove();
     }
 }
 
@@ -292,7 +225,7 @@ function setupSnowflakes() {
             zIndex: '4',
         });
 
-        document.body.appendChild(snowflake);
+        getSnowContainer().appendChild(snowflake);
 
         const duration = 5000 + Math.random() * 3000;
 
