@@ -970,3 +970,7 @@ umkl-footer::selection {
 .standings-row:last-child {
     border-bottom: none;
 }
+
+.hidden {
+    display: none;
+}
